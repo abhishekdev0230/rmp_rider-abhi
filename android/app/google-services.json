@@ -1,0 +1,151 @@
+{
+  "project_info": {
+    "project_number": "124510504390",
+    "firebase_url": "https://rpmgonew-default-rtdb.firebaseio.com",
+    "project_id": "rpmgonew",
+    "storage_bucket": "rpmgonew.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:124510504390:android:5da1001c4d8fadd7fa9ec7",
+        "android_client_info": {
+          "package_name": "com.newrpmgo.driver"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "124510504390-1m8en2mgeojp4j0hlcaq26c289cv0r8s.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBbJVH0xQEcKF2yIJ8g2iuFD2fma2Fey5s"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "124510504390-1m8en2mgeojp4j0hlcaq26c289cv0r8s.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:124510504390:android:bb5c65f68c220794fa9ec7",
+        "android_client_info": {
+          "package_name": "com.rpmgo.driver"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "124510504390-1m8en2mgeojp4j0hlcaq26c289cv0r8s.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBbJVH0xQEcKF2yIJ8g2iuFD2fma2Fey5s"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "124510504390-1m8en2mgeojp4j0hlcaq26c289cv0r8s.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:124510504390:android:a1315185d35d26edfa9ec7",
+        "android_client_info": {
+          "package_name": "com.rpmgo.rider"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "124510504390-1m8en2mgeojp4j0hlcaq26c289cv0r8s.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBbJVH0xQEcKF2yIJ8g2iuFD2fma2Fey5s"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "124510504390-1m8en2mgeojp4j0hlcaq26c289cv0r8s.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:124510504390:android:0d1134e251506e24fa9ec7",
+        "android_client_info": {
+          "package_name": "com.rpmgo.rider"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "124510504390-6er3q7irpnj621f29kmsdnnk9undfmkm.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.rpmgo.rider",
+            "certificate_hash": "3f6420f1acb5bd27ab7b298fc6845fc0ea913dd6"
+          }
+        },
+        {
+          "client_id": "124510504390-alrkli6f8u4jik6mqkpvq9c164qa6vec.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.rpmgo.rider",
+            "certificate_hash": "25695824a5b1607287e40d442eed73d263aae389"
+          }
+        },
+        {
+          "client_id": "124510504390-k3nk28l5so18e1taus6jnuo2vst3gg68.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.rpmgo.rider",
+            "certificate_hash": "d96193bf11e2a0abda91f3ec72941f7873283946"
+          }
+        },
+        {
+          "client_id": "124510504390-1m8en2mgeojp4j0hlcaq26c289cv0r8s.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBbJVH0xQEcKF2yIJ8g2iuFD2fma2Fey5s"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "124510504390-1m8en2mgeojp4j0hlcaq26c289cv0r8s.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
