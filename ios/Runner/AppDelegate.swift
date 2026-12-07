@@ -10,7 +10,7 @@ import Firebase
     didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?
   ) -> Bool {
     FirebaseApp.configure()
-    GMSServices.provideAPIKey("your maps api key here")
+    GMSServices.provideAPIKey("AIzaSyDV_7fY3Vr6eETT6sgME30qmbH4CcsqqN0")
     GeneratedPluginRegistrant.register(with: self)
 
     if #available(iOS 10.0, *) {
