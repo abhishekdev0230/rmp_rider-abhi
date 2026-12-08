@@ -93,6 +93,7 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
   bool isFavoriteTabSelected = true;
   bool isCameraMoveComplete = false;
   bool isMultipleRide = false;
+  Future<LocationPermission>? _locationPermissionRequest;
   bool isLoading = false;
   bool canPop = false;
   bool isSheetAtTop = false;
@@ -580,35 +581,77 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
     ));
   }
 
+
   Future<void> getCurrentLocation(
-      GetCurrentLocationEvent event, Emitter<HomeState> emit) async {
-    await Permission.location.request();
-    PermissionStatus status = await Permission.location.status;
-    if (status.isGranted || status.isLimited) {
-      Position position = await Geolocator.getCurrentPosition(
-          desiredAccuracy: LocationAccuracy.high);
-      double lat = position.latitude;
-      double long = position.longitude;
-      currentLatLng = LatLng(lat, long);
-      if (!isClosed) {
-        add(UpdateLocationEvent(
+      GetCurrentLocationEvent event,
+      Emitter<HomeState> emit) async {
+    try {
+      final permission = await _ensureLocationPermission();
+
+      if (permission == LocationPermission.always ||
+          permission == LocationPermission.whileInUse) {
+
+        final position = await Geolocator.getCurrentPosition(
+          desiredAccuracy: LocationAccuracy.high,
+          timeLimit: const Duration(seconds: 20),
+        );
+
+        currentLatLng = LatLng(
+          position.latitude,
+          position.longitude,
+        );
+
+        AppConstants.currentLocations = currentLatLng;
+
+        debugPrint('Current GPS position received');
+
+        if (event.mapType == 'google_map') {
+          await googleMapController?.animateCamera(
+            CameraUpdate.newCameraPosition(
+              CameraPosition(
+                target: currentLatLng,
+                zoom: 15,
+              ),
+            ),
+          );
+        } else {
+          fmController?.move(
+            fmlt.LatLng(
+              currentLatLng.latitude,
+              currentLatLng.longitude,
+            ),
+            15,
+          );
+        }
+
+        if (!isClosed) {
+          add(UpdateLocationEvent(
             isFromHomePage: true,
             latLng: currentLatLng,
-            mapType: event.mapType));
+            mapType: event.mapType,
+          ));
+        }
+      } else {
+        showToast(
+          message: 'Allow location permission to get your current location',
+        );
+        emit(GetLocationPermissionState());
       }
-    } else {
-      showToast(
-          message: 'allow location permission to get your current location');
-      emit(GetLocationPermissionState());
+    } catch (e) {
+      debugPrint('Current Location Error: $e');
+      if (!isClosed) {
+        emit(HomeLoadingStopState());
+      }
     }
   }
+
 
   // LocateMe
   Future<void> locateMe(LocateMeEvent event, Emitter<HomeState> emit) async {
     isOnCurrentLocation = true;
-    await Permission.location.request();
-    PermissionStatus status = await Permission.location.status;
-    if (status.isGranted || status.isLimited) {
+    final permission = await _ensureLocationPermission();
+    if (permission == LocationPermission.always ||
+        permission == LocationPermission.whileInUse) {
       Position? position = await Geolocator.getLastKnownPosition();
       if (position != null) {
         double lat = position.latitude;
@@ -808,6 +851,24 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
     add(InitScrollPositionEvent());
   }
 
+  Future<LocationPermission> _ensureLocationPermission() async {
+    final permission = await Geolocator.checkPermission();
+    if (permission != LocationPermission.denied) return permission;
+
+    final pendingRequest = _locationPermissionRequest;
+    if (pendingRequest != null) return pendingRequest;
+
+    final request = Geolocator.requestPermission();
+    _locationPermissionRequest = request;
+    try {
+      return await request;
+    } finally {
+      if (identical(_locationPermissionRequest, request)) {
+        _locationPermissionRequest = null;
+      }
+    }
+  }
+
 //  Locations
   Future<void> getLocationPermission(
       GetLocationPermissionEvent event, Emitter<HomeState> emit) async {
@@ -828,8 +889,7 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
           isFromHomePage: event.isFromHomePage,
           mapType: mapType));
     } else {
-      LocationPermission permission;
-      permission = await Geolocator.requestPermission();
+      final permission = await _ensureLocationPermission();
 
       if (permission == LocationPermission.always ||
           permission == LocationPermission.whileInUse) {
@@ -892,44 +952,35 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
             double long = position.longitude;
             if (event.isFromHomePage) {
               emit(HomeLoadingStartState());
-              currentLatLng = LatLng(lat, long);
-              if (mapType == 'google_map') {
-                if (googleMapController != null) {
-                  googleMapController!.animateCamera(
-                      CameraUpdate.newCameraPosition(
-                          CameraPosition(target: currentLatLng, zoom: 15)));
-                }
-              } else {
-                if (fmController != null) {
-                  fmController!.move(
-                      fmlt.LatLng(
-                          currentLatLng.latitude, currentLatLng.longitude),
-                      15);
-                }
-              }
-              emit(HomeLoadingStopState());
-              add(UpdateLocationEvent(
-                  latLng: currentLatLng,
-                  isFromHomePage: event.isFromHomePage,
-                  mapType: mapType));
             }
+            currentLatLng = LatLng(lat, long);
+            if (mapType == 'google_map') {
+              if (googleMapController != null) {
+                googleMapController!.animateCamera(
+                    CameraUpdate.newCameraPosition(
+                        CameraPosition(target: currentLatLng, zoom: 15)));
+              }
+            } else {
+              if (fmController != null) {
+                fmController!.move(
+                    fmlt.LatLng(
+                        currentLatLng.latitude, currentLatLng.longitude),
+                    15);
+              }
+            }
+            if (event.isFromHomePage) {
+              emit(HomeLoadingStopState());
+            }
+            add(UpdateLocationEvent(
+                latLng: currentLatLng,
+                isFromHomePage: event.isFromHomePage,
+                mapType: mapType));
           }
         }
       } else {
-        await Permission.location.request();
-        PermissionStatus status = await Permission.location.status;
-        if (status.isGranted || status.isLimited) {
-          emit(HomeUpdateState());
-          add(GetLocationPermissionEvent(
-              isEditAddress: event.isEditAddress,
-              isFromHomePage: event.isFromHomePage,
-              controller: event.controller));
-        } else {
-          showToast(
-              message:
-                  'allow location permission to get your current location');
-          emit(GetLocationPermissionState());
-        }
+        showToast(
+            message: 'allow location permission to get your current location');
+        emit(GetLocationPermissionState());
       }
     }
   }
@@ -1555,7 +1606,7 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
     if (event.arg.latlng != null &&
         event.arg.latlng != const LatLng(0.0, 0.0)) {
       currentLatLng = event.arg.latlng!;
-    } else {
+    } else if (event.arg.mapType != 'google_map') {
       add(LocateMeEvent(mapType: event.arg.mapType));
     }
     final val = await AppSharedPreference.getRecentSearchPlaces();
@@ -1923,6 +1974,7 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
     _selectedMapType = event.mapType;
     emit(HomeUpdateState());
   }
+
   @override
   Future<void> close() {
     nearByVechileSubscription?.cancel();
