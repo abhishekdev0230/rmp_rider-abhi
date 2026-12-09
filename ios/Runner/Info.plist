@@ -48,21 +48,13 @@
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
 	<key>NSCameraUsageDescription</key>
-	<string>Allow access to camera to capture photos for updating profile picture</string>
+	<string>Rpmgo rider uses the camera so you can take a profile photo or document photo.</string>
 	<key>NSContactsUsageDescription</key>
-	<string>Allow contact access to select your contacts for adding in SOS</string>
-	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
-	<string>Program requires GPS to track cars and get ride</string>
-	<key>NSLocationAlwaysUsageDescription</key>
-	<string>Program requires GPS to track cars and book ride</string>
-	<key>NSLocationUsageDescription</key>
-	<string>Program requires GPS to track cars and book ride</string>
+	<string>Rpmgo rider accesses selected contacts only when you choose an emergency contact for SOS.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
-	<string>Program requires GPS to track cars and book ride</string>
-	<key>NSMicrophoneUsageDescription</key>
-	<string>Allow access to microphone</string>
+	<string>Rpmgo rider uses your location while the app is open to show nearby rides, set pickup and drop-off locations, and update active ride status.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
-	<string>Allow access to photo library to pick photos for updating profile picture</string>
+	<string>Rpmgo rider accesses your photos only when you choose an image for your profile or required documents.</string>
 	<key>UIApplicationSupportsIndirectInputEvents</key>
 	<true/>
 	<key>UILaunchStoryboardName</key>
@@ -82,8 +74,6 @@
 		<string>UIInterfaceOrientationLandscapeLeft</string>
 		<string>UIInterfaceOrientationLandscapeRight</string>
 	</array>
-	<key>UIApplicationSupportsIndirectInputEvents</key>
-	<true/>
 	<key>CFBundleLocalizations</key>
 	<array>
 		<string>ar</string>
@@ -91,14 +81,5 @@
 	</array>
 	<key>UIViewControllerBasedStatusBarAppearance</key>
 	<false/>
-	<key>NSCameraUsageDescription</key>
-	<string>Scan your card to add it automatically</string>
-	<key>NSCameraUsageDescription
-	&lt;string&gt;To scan cards&lt;/string&gt;</key>
-	<string>To scan cards</string>
-	<key>LSSupportsOpeningDocumentsInPlace</key>
-	<true/>
-	<key>UIFileSharingEnabled</key>
-	<true/>
 </dict>
 </plist>
