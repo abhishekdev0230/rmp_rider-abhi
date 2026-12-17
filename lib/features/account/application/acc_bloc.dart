@@ -8,7 +8,7 @@ import 'package:dio/dio.dart';
 import 'package:firebase_database/firebase_database.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_contacts/flutter_contacts.dart';
+import 'package:flutter_contacts/flutter_contacts.dart' as contacts;
 import 'package:flutter_inappwebview/flutter_inappwebview.dart';
 import 'package:flutter_stripe/flutter_stripe.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
@@ -1384,15 +1384,19 @@ class AccBloc extends Bloc<AccEvent, AccState> {
     PermissionStatus status = await Permission.contacts.status;
     if (status.isGranted) {
       emit(AccDataLoadingStartState());
-      if (await FlutterContacts.requestPermission()) {
+      final permission = await contacts.FlutterContacts.permissions
+          .request(contacts.PermissionType.read);
+      if (permission == contacts.PermissionStatus.granted ||
+          permission == contacts.PermissionStatus.limited) {
         isLoading = true;
-        List<Contact> contacts =
-            await FlutterContacts.getContacts(withProperties: true);
+        final contactList = await contacts.FlutterContacts.getAll(
+          properties: {contacts.ContactProperty.phone},
+        );
         contactsList.clear();
-        for (var contact in contacts) {
+        for (final contact in contactList) {
           for (var phone in contact.phones) {
             contactsList.add(ContactsModel(
-              name: contact.displayName,
+              name: contact.displayName ?? '',
               number: phone.number,
             ));
           }

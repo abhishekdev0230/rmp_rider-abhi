@@ -4,7 +4,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:math' as math;
 import 'package:flutter/services.dart';
-import 'package:flutter_contacts/flutter_contacts.dart';
+import 'package:flutter_contacts/flutter_contacts.dart' as contacts;
 import 'package:restart_tagxi/core/utils/payment_received_stream.dart';
 import 'package:restart_tagxi/db/app_database.dart';
 import 'package:restart_tagxi/l10n/app_localizations.dart';
@@ -1567,13 +1567,17 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
     if (status.isGranted) {
       emit(HomeLoadingStartState());
       if (contactsList.isEmpty) {
-        if (await FlutterContacts.requestPermission()) {
-          List<Contact> contacts =
-              await FlutterContacts.getContacts(withProperties: true);
-          for (var contact in contacts) {
+        final permission = await contacts.FlutterContacts.permissions
+            .request(contacts.PermissionType.read);
+        if (permission == contacts.PermissionStatus.granted ||
+            permission == contacts.PermissionStatus.limited) {
+          final contactList = await contacts.FlutterContacts.getAll(
+            properties: {contacts.ContactProperty.phone},
+          );
+          for (final contact in contactList) {
             for (var phone in contact.phones) {
               contactsList.add(ContactsModel(
-                name: contact.displayName,
+                name: contact.displayName ?? '',
                 number: phone.number,
               ));
             }

@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:math' as math;
-import 'package:flutter_contacts/flutter_contacts.dart';
+import 'package:flutter_contacts/flutter_contacts.dart' as contacts;
 import 'package:geolocator/geolocator.dart';
 import 'package:intl/intl.dart' as intel;
 import 'package:flutter/services.dart';
@@ -3895,13 +3895,17 @@ class BookingBloc extends Bloc<BookingEvent, BookingState> {
     if (status.isGranted) {
       emit(BookingLoadingStartState());
       if (contactsList.isEmpty) {
-        if (await FlutterContacts.requestPermission()) {
-          List<Contact> contacts =
-              await FlutterContacts.getContacts(withProperties: true);
-          for (var contact in contacts) {
+        final permission = await contacts.FlutterContacts.permissions
+            .request(contacts.PermissionType.read);
+        if (permission == contacts.PermissionStatus.granted ||
+            permission == contacts.PermissionStatus.limited) {
+          final contactList = await contacts.FlutterContacts.getAll(
+            properties: {contacts.ContactProperty.phone},
+          );
+          for (final contact in contactList) {
             for (var phone in contact.phones) {
               contactsList.add(ContactsModel(
-                name: contact.displayName,
+                name: contact.displayName ?? '',
                 number: phone.number,
               ));
             }
