@@ -11,6 +11,7 @@ import 'package:restart_tagxi/features/account/domain/models/service_location_mo
 import 'package:restart_tagxi/features/account/domain/models/ticket_list_model.dart';
 import 'package:restart_tagxi/features/account/domain/models/ticket_names_model.dart';
 import 'package:restart_tagxi/features/account/domain/models/view_ticket_model.dart';
+import '../../../../core/network/app_exceptions.dart';
 import '../../../../core/network/exceptions.dart';
 import '../../../../core/network/failure.dart';
 import '../../../bookingpage/domain/models/promo_code_list_model.dart';
@@ -100,21 +101,52 @@ class AccRepositoryImpl implements AccRepository {
   Future<Either<Failure, DeleteAccountResponseModel>> deleteAccount() async {
     try {
       Response response = await _accApi.deleteAccountApi();
-      if (response.data == null || response.data == '') {
-        return Left(GetDataFailure(message: 'User bad request'));
-      } else if (response.data.toString().contains('error')) {
-        return Left(GetDataFailure(message: response.data['error']));
-      } else if (response.statusCode != 200 && response.statusCode != 201) {
-        return Left(GetDataFailure(message: response.data["message"] ?? "Server Error"));
-      } else {
-        final deleteAccountResponseModel =
-            DeleteAccountResponseModel.fromJson(response.data);
-        return Right(deleteAccountResponseModel);
+      final statusCode = response.statusCode;
+      final responseData = response.data;
+
+      if (statusCode == null || statusCode < 200 || statusCode >= 300) {
+        final message = responseData is Map
+            ? (responseData['message'] ?? responseData['error'])?.toString()
+            : null;
+        return Left(GetDataFailure(
+          message: message?.isNotEmpty == true
+              ? message
+              : 'Account deletion request failed.',
+          statusCode: statusCode,
+        ));
       }
+
+      if (responseData == null || responseData == '') {
+        return Right(DeleteAccountResponseModel(
+          success: true,
+          message: 'Account deletion request submitted.',
+        ));
+      }
+
+      if (responseData is! Map) {
+        return Left(GetDataFailure(
+          message: 'Invalid account deletion response.',
+          statusCode: statusCode,
+        ));
+      }
+
+      final deleteAccountResponseModel = DeleteAccountResponseModel.fromJson(
+          Map<String, dynamic>.from(responseData));
+      if (!deleteAccountResponseModel.success) {
+        return Left(GetDataFailure(
+          message: deleteAccountResponseModel.message.isNotEmpty
+              ? deleteAccountResponseModel.message
+              : 'Account deletion request failed.',
+          statusCode: statusCode,
+        ));
+      }
+      return Right(deleteAccountResponseModel);
     } on FetchDataException catch (e) {
       return Left(GetDataFailure(message: e.message));
     } on BadRequestException catch (e) {
       return Left(InPutDataFailure(message: e.message));
+    } on ServerException catch (e) {
+      return Left(GetDataFailure(message: e.message));
     }
   }
 
